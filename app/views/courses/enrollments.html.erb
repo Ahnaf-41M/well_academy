@@ -2,6 +2,7 @@
 
   <p class="card card-header fw-bold h1 text-center mb-3"><%= t('courses.enrollments.title') %></p>
 
+  <div class="table-responsive">
   <table class="table table-striped table-hover">
 
     <% if @courses.any? %>
@@ -35,4 +36,5 @@
       </div>
     <% end %>
   </table>
+  </div>
 </div>

@@ -1,8 +1,8 @@
-ARG RUBY_VERSION=4.0.6
-# Digest pins ruby:4.0.6-slim, which is Debian trixie — same distro the 3.4.10
+ARG RUBY_VERSION=4.1.0
+# Digest pins ruby:4.1.0-slim, which is Debian trixie — same distro the 4.0.6
 # pin resolved to. `bundle install` below reruns whenever COPY . . changes
 # (Gemfile.lock included), so no Ruby-version cache key is needed here.
-FROM ruby:${RUBY_VERSION}-slim@sha256:58479f164d5947f852da27a4436c89bb986a811f959c40552bc7f6ccaabcc9c9
+FROM ruby:${RUBY_VERSION}-slim@sha256:f256d8e2a1229fae4c101291b0b4ed535682536c9255e65eb95d889551689f29
 
 RUN apt-get update -qq && \
     apt-get install -y \

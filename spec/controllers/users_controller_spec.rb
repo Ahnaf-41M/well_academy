@@ -35,6 +35,29 @@ RSpec.describe UsersController, type: :controller do
         # Check if the user was updated and redirected to the user show path
         expect(response).to redirect_to(user_path(user))
       end
+
+      it "keeps an admin's role when the form does not submit one" do
+        patch :update, params: { id: user.id, user: { name: "Updated Name" } }
+
+        expect(user.reload.role).to eq("admin")
+      end
+
+      it "lets an admin change another user's role" do
+        student = create(:user, :student)
+
+        patch :update, params: { id: student.id, user: { role: "admin" } }
+
+        expect(student.reload.role).to eq("admin")
+      end
+
+      it "ignores a role submitted by a non-admin" do
+        student = create(:user, :student)
+        allow(controller).to receive(:current_user).and_return(student)
+
+        patch :update, params: { id: student.id, user: { role: "admin" } }
+
+        expect(student.reload.role).to eq("student")
+      end
     end
 
     context "with invalid attributes" do

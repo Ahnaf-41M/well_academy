@@ -139,21 +139,24 @@ class UsersController < ApplicationController
   private
 
   def user_params
-    params.require(:user).permit(:name,
-                                 :email,
-                                 :password,
-                                 :password_confirmation,
-                                 :phone,
-                                 :date_joined,
-                                 :bio,
-                                 :role,
-                                 :confirmation_token,
-                                 :confirmed_at,
-                                 :reset_password_token,
-                                 :reset_password_sent_at,
-                                 :profile_picture,
-                                 :grad_certificate,
-                                 :postgrad_certificate,
-                                 student_certificates: [])
+    permitted = params.require(:user).permit(:name,
+                                             :email,
+                                             :password,
+                                             :password_confirmation,
+                                             :phone,
+                                             :date_joined,
+                                             :bio,
+                                             :profile_picture,
+                                             :grad_certificate,
+                                             :postgrad_certificate,
+                                             student_certificates: [])
+
+    # :role is only ever settable by an admin (matches app/views/users/_form.html.erb,
+    # which only renders the role select for current_user.admin?). Everyone else gets
+    # role via the dedicated approve_teacher/reject_teacher flows.
+    # Forms without a role field (e.g. the profile picture upload) must not reset it to nil.
+    permitted[:role] = params[:user][:role] if current_user&.admin? && params[:user].key?(:role)
+
+    permitted
   end
 end
