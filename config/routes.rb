@@ -5,7 +5,10 @@ Rails.application.routes.draw do
     mount LetterOpenerWeb::Engine, at: "/letter_opener"
   end
 
-  mount Sidekiq::Web => "/sidekiq"
+  # Admins only. Everyone else falls through to the normal 404 page.
+  constraints ->(request) { User.find_by(id: request.session[:user_id])&.admin? } do
+    mount Sidekiq::Web => "/sidekiq"
+  end
 
   match "/404", to: "errors#not_found", via: :all
   match "/500", to: "errors#internal_server_error", via: :all
