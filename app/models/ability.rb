@@ -1,6 +1,11 @@
 class Ability
   include CanCan::Ability
 
+  # What a non-admin may do to their own account. Listed explicitly because
+  # :manage would also grant approve_teacher, index and pending.
+  # :create is what lets a visitor sign up.
+  OWN_ACCOUNT_ACTIONS = %i[create show update destroy become_teacher remove_profile_picture].freeze
+
   def initialize(user)
     user ||= User.new(role: "student")
 
@@ -8,7 +13,7 @@ class Ability
     when "admin"
       can :manage, :all
     when "teacher"
-      can :manage, User, id: user.id
+      can OWN_ACCOUNT_ACTIONS, User, id: user.id
 
       can :create, Course
       can :read, Course
@@ -31,7 +36,7 @@ class Ability
       can :read, QuizParticipation, student_id: user.id
     when "student"
       can :confirm, User
-      can :manage, User, id: user.id
+      can OWN_ACCOUNT_ACTIONS, User, id: user.id
 
       can :read, Course
 
