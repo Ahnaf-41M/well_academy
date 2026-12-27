@@ -2,7 +2,13 @@ class Ability
   include CanCan::Ability
 
   def initialize(user)
-    user ||= User.new(role: "student")
+    # Guests get their own short list. Treating them as an unsaved student
+    # matched `id: nil` rules and exposed the user list to the public.
+    if user.nil?
+      can %i[create confirm], User
+      can :read, [ Course, Review ]
+      return
+    end
 
     case user.role
     when "admin"
