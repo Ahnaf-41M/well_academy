@@ -416,6 +416,7 @@ en:
     create:
       success: "Quiz was successfully created."
       failure: "There was an error creating the quiz. Please try again."
+      already_exists: "This course already has a quiz. Delete it before creating a new one."
     edit:
       title: "Edit Quiz"
     update:

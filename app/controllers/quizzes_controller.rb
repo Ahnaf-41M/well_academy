@@ -3,6 +3,7 @@ class QuizzesController < ApplicationController
   before_action :set_quiz, except: %i[dashboard index new create]
   before_action :set_question, only: %i[show submit]
   before_action :set_exam_quiz, only: %i[start]
+  before_action :keep_existing_quiz, only: %i[new create]
   before_action :update_quiz_marks, only: %i[show create update destroy]
 
   load_and_authorize_resource :course, except: [ :dashboard, :start, :submit ]
@@ -123,6 +124,14 @@ class QuizzesController < ApplicationController
 
   def set_course
     @course = Course.find(params[:course_id])
+  end
+
+  # A course has one quiz, and build_quiz deletes the current one (with its
+  # questions and results) as soon as it is called, even on GET /new.
+  def keep_existing_quiz
+    return if @course.quiz.nil?
+
+    redirect_to dashboard_course_quizzes_path(@course), alert: t("quizzes.create.already_exists")
   end
 
   def set_question
