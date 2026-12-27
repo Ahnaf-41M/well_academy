@@ -139,21 +139,22 @@ class UsersController < ApplicationController
   private
 
   def user_params
-    params.require(:user).permit(:name,
-                                 :email,
-                                 :password,
-                                 :password_confirmation,
-                                 :phone,
-                                 :date_joined,
-                                 :bio,
-                                 :role,
-                                 :confirmation_token,
-                                 :confirmed_at,
-                                 :reset_password_token,
-                                 :reset_password_sent_at,
-                                 :profile_picture,
-                                 :grad_certificate,
-                                 :postgrad_certificate,
-                                 student_certificates: [])
+    permitted = params.require(:user).permit(:name,
+                                             :email,
+                                             :password,
+                                             :password_confirmation,
+                                             :phone,
+                                             :date_joined,
+                                             :bio,
+                                             :profile_picture,
+                                             :grad_certificate,
+                                             :postgrad_certificate,
+                                             student_certificates: [])
+
+    # Only an admin may set a role. Skip it when the form has no role field
+    # (e.g. the profile picture form), or the role would be saved as nil.
+    permitted[:role] = params[:user][:role] if current_user&.admin? && params[:user].key?(:role)
+
+    permitted
   end
 end
